@@ -1,0 +1,36 @@
+tools_mcp — project brief (for you and other AI agents)
+
+What tools_mcp is
+  tools_mcp is a **tool discovery and reuse layer** for Cursor. While you work on a project—in **Plan**, **Agent**, or **Ask** mode—it should surface **existing tools** you already own (public or private) and **trusted third-party tools** from GitHub so you do not rebuild the same integrations, UIs, scrapers, or glue code from scratch.
+
+Priority order (must follow)
+  1. **Your own tools first** — e.g. `chat_centric_ui` (and naming variants like `chat-centric-ui`), plus other repos and local packages you maintain under Evolve_Net or your GitHub org. These win over generic community tools when the fit is good.
+  2. **Your private / internal catalog** — entries you keep in a local registry file (not committed) listing private repo names, paths, or install commands—so the assistant can suggest them without exposing secrets in chat.
+  3. **Curated public Git tools** — repos you or the project mark as **trusted** (allowlist), with stars, maintainer, license, and last activity as weak signals—not automatic trust.
+
+What it does (behavior)
+  • **Inventory**: Maintain a structured list of tools you already have (name, purpose, repo URL or local path, public vs private, MCP vs CLI vs library).
+  • **Suggest**: When the task matches a capability you already solved elsewhere, propose **reuse** (import, submodule, npm workspace, or service) instead of greenfield code.
+  • **Discover**: Search or refresh against **GitHub** (and optionally other registries) for allowlisted patterns—e.g. “Slack bridge,” “Playwright fixture kit,” “OpenAPI codegen”—and rank by trust rules.
+  • **Retrieve**: For **public** repos, run or document `git clone`, `gh repo clone`, or package-manager install. For **private** repos, only clone when the user is authenticated (`gh auth`, SSH key) and never log tokens.
+  • **Mode-aware**: In **Ask** mode, suggestions are read-only guidance. In **Plan** mode, tie suggestions into steps and tradeoffs. In **Agent** mode, may execute clone/fetch after explicit approval per your Cursor rules.
+
+Non-goals
+  • Not a replacement for package registries (npm, PyPI); it **orchestrates awareness** and cloning, not every version resolution.
+  • Not indiscriminate scraping of all of GitHub—use **allowlists** and **your inventory** to avoid junk and supply-chain risk.
+
+Data you should keep locally (examples; paths are suggestions)
+  • `tools.inventory.json` or `tools.inventory.yaml` — your tools + metadata (can commit a **redacted** public subset).
+  • `tools.private.local.yaml` — **gitignored**; private repo hints, internal URLs, org names—**never** commit secrets or PATs.
+
+Implementation sketch (for future code in this repo)
+  • Small MCP server or Cursor rule that reads inventory + trust list and returns “top N suggestions” for a natural-language task.
+  • Optional script: `tools-mcp suggest "<task>"` printing clone commands and one-line rationale.
+  • Hook into **Plan** by emitting a short “reuse checklist” section before new code is proposed.
+
+Trust and safety
+  • Prefer **pinned commits** or **tags** when cloning third-party repos for production use.
+  • Review license compatibility before vendoring.
+  • Private tools: suggest by **name and capability**; clone only after user confirms identity and access.
+
+This file is the intent doc until the repo contains code; update it when behavior or inventory format changes.
